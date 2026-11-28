@@ -1,0 +1,359 @@
+/* =========================================================
+   style.css – gemeinsames Design für ALLE Seiten des Rezeptbuchs
+   Vorbild: Kochbuch-Cover (beigegrau + dunkles Marineblau,
+   große Serifenschrift, Strichzeichnungen).
+   Eingebunden in jedem Template im <head> mit:
+   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+   ========================================================= */
+
+
+/* ---------- 1. Farben an einer Stelle festlegen ----------
+   Variablen (--name) kann man überall mit var(--name) benutzen.
+   Will man die Farbe ändern, ändert man sie nur hier. */
+:root {
+    --papier: #d9d5ce;        /* Hintergrund, wie das Cover */
+    --papier-hell: #e6e2db;   /* etwas heller, für Eingabefelder */
+    --tinte: #13336b;         /* Marineblau für Schrift und Linien */
+}
+
+
+/* ---------- 2. Grundeinstellungen für die ganze Seite ---------- */
+body {
+    margin: 0;
+    background-color: var(--papier);
+    color: var(--tinte);
+    /* Fließtext: normale Serifenschrift (gibt es auf jedem Rechner) */
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 18px;
+    line-height: 1.6;
+}
+
+/* Der Inhalt jeder Seite steckt in <main class="seite">.
+   max-width begrenzt die Breite, margin auto zentriert den Kasten. */
+.seite {
+    max-width: 760px;
+    margin: 40px auto;
+    padding: 32px 40px;
+    border: 2px solid var(--tinte);   /* Rahmen wie eine Buchseite */
+    outline: 1px solid var(--tinte);  /* zweite, dünne Linie ...      */
+    outline-offset: 6px;              /* ... mit Abstand = Doppelrahmen */
+}
+
+
+/* ---------- 3. Überschriften ----------
+   "Abril Fatface" ist eine Google-Schrift (im <head> geladen).
+   Ohne Internet wird automatisch Georgia benutzt. */
+h1, h2 {
+    font-family: "Abril Fatface", Georgia, serif;
+    font-weight: normal;   /* die Schrift ist schon von sich aus dick */
+    line-height: 1.1;
+    margin: 0.4em 0;
+}
+
+h1 {
+    font-size: 64px;
+    text-transform: lowercase;   /* klein geschrieben wie "cook book" */
+}
+
+h2 {
+    font-size: 32px;
+    border-bottom: 2px solid var(--tinte);   /* Linie unter Zwischenüberschrift */
+    padding-bottom: 4px;
+}
+
+
+/* ---------- 4. Kopfbild ----------
+   Ein Streifen aus dem Cover-Bild. background-size: cover füllt
+   den Streifen, background-position wählt den Bildausschnitt
+   (hier die Mitte mit Brot, Trauben, Oliven). */
+.kopfbild {
+    height: 150px;
+    background-image: url("kochbuch.jpg");
+    background-size: cover;
+    background-position: center 55%;
+    border: 2px solid var(--tinte);
+    margin-bottom: 16px;
+}
+
+
+/* ---------- 5. Startseite (Menü) ----------
+   Zwei Spalten nebeneinander: links das Cover, rechts das Menü.
+   display: grid teilt den Platz in Spalten auf. */
+.menue {
+    display: grid;
+    grid-template-columns: 260px 1fr;   /* Spalte 1 fest, Spalte 2 Rest */
+    gap: 40px;
+    align-items: center;
+}
+
+.cover {
+    width: 100%;
+    border: 2px solid var(--tinte);
+    box-shadow: 8px 8px 0 var(--tinte);   /* harter Schatten wie ein Druck */
+}
+
+/* Kleine Hinweis-Texte (z. B. "Rezept auswählen") */
+.hinweis {
+    color: var(--tinte);
+    font-style: italic;
+    margin-bottom: 4px;
+}
+
+/* Fehlermeldungen im Formular: Kasten mit Rahmen, damit sie auffallen */
+.fehler {
+    border: 2px solid var(--tinte);
+    color: var(--tinte);
+    background: var(--papier-hell);
+    padding: 8px 16px;
+    margin: 12px 0;
+}
+
+.fehler p {
+    margin: 0;
+    font-weight: bold;
+}
+
+.fehler ul {
+    margin: 4px 0 0 0;
+}
+
+/* Auf schmalen Bildschirmen (Handy): Spalten untereinander */
+@media (max-width: 700px) {
+    .menue { grid-template-columns: 1fr; }
+    .cover { max-width: 240px; }
+    .seite { margin: 16px; padding: 20px; }
+    h1 { font-size: 44px; }
+}
+
+
+/* ---------- 6. Links (z. B. "Zurück zum Menü") ---------- */
+a {
+    color: var(--tinte);
+    font-style: italic;
+}
+
+a:hover {
+    text-decoration: none;   /* Unterstrich verschwindet beim Drüberfahren */
+}
+
+/* "← Zurück zum Menü": ohne Unterstrich, in Kapitälchen, mit Pfeil.
+   Beim Drüberfahren rutscht der Pfeil ein Stück nach links. */
+.zurueck {
+    display: inline-block;
+    text-decoration: none;
+    font-style: normal;
+    font-variant: small-caps;   /* Kleinbuchstaben als kleine Großbuchstaben */
+    letter-spacing: 1px;
+    border-bottom: 1px solid transparent;
+    margin-bottom: 8px;
+}
+
+.zurueck .pfeil {
+    display: inline-block;      /* nötig, damit transform beim <span> funktioniert */
+    font-size: 22px;
+    transition: transform 0.2s; /* Bewegung dauert 0,2 Sekunden statt sofort */
+}
+
+.zurueck:hover {
+    border-bottom-color: var(--tinte);   /* dünne Linie erscheint */
+}
+
+.zurueck:hover .pfeil {
+    transform: translateX(-5px);   /* 5 Pixel nach links */
+}
+
+
+/* ---------- 7. Buttons ----------
+   Gilt für <button> und für Links mit class="button" (z. B. "Bearbeiten"),
+   damit beides gleich aussieht. */
+button,
+.button {
+    display: inline-block;
+    font-family: Georgia, serif;
+    font-size: 17px;
+    font-style: normal;
+    text-decoration: none;
+    color: var(--tinte);
+    background: transparent;
+    border: 2px solid var(--tinte);
+    border-radius: 0;       /* eckig, passend zu Rahmen und Feldern */
+    padding: 6px 22px;
+    margin: 6px 6px 6px 0;
+    line-height: 1.6;       /* gleiche Höhe für <a> und <button> (Buttons erben das sonst nicht) */
+    vertical-align: middle;
+    cursor: pointer;        /* Hand-Mauszeiger */
+}
+
+/* Beim Drüberfahren: Farben tauschen (blauer Hintergrund, helle Schrift) */
+button:hover,
+.button:hover {
+    background: var(--tinte);
+    color: var(--papier);
+}
+
+/* Nachfrage-Fenster (z. B. "Rezept löschen?") im Stil einer Buchseite:
+   gleicher Doppelrahmen wie .seite, Papier-Hintergrund. */
+.fenster {
+    max-width: 420px;
+    width: calc(100% - 64px);
+    padding: 24px 32px;
+    background: var(--papier);
+    color: var(--tinte);
+    border: 2px solid var(--tinte);
+    outline: 1px solid var(--tinte);
+    outline-offset: 6px;
+    box-shadow: 8px 8px 0 var(--tinte);   /* harter Schatten wie beim Cover */
+    text-align: center;
+}
+
+/* ::backdrop ist die Fläche hinter dem Fenster: Seite wird blau abgedunkelt */
+.fenster::backdrop {
+    background: rgba(19, 51, 107, 0.45);   /* --tinte, halb durchsichtig */
+}
+
+.fenster h2 {
+    margin-top: 0;
+}
+
+.fenster button {
+    margin: 12px 6px 0 6px;
+}
+
+/* Formulare im Menü und auf der Rezeptseite nebeneinander statt untereinander */
+.inline {
+    display: inline;
+}
+
+
+/* ---------- 8. Formularfelder ---------- */
+label {
+    font-weight: bold;
+}
+
+input,
+select,
+textarea {
+    font-family: Georgia, serif;
+    font-size: 17px;
+    color: var(--tinte);
+    background: var(--papier-hell);
+    border: 2px solid var(--tinte);
+    border-radius: 0;         /* eckig wie die Buttons */
+    padding: 6px 10px;
+    margin: 4px 0 14px 0;
+    box-sizing: border-box;   /* Rand zählt zur Breite dazu */
+}
+
+/* Platzhalter-Text in leeren Feldern (z. B. "z. B. Mehl"): sonst grau vom Browser.
+   Gleiche Farbe wie alles, aber kursiv, damit man ihn von echter Eingabe unterscheiden kann. */
+::placeholder {
+    color: var(--tinte);
+    font-style: italic;
+    opacity: 1;   /* Firefox macht Platzhalter sonst durchsichtig */
+}
+
+/* Dropdown-Menüs: Feld und aufgeklappte Liste bekommen eine Hintergrundfarbe
+   (sonst zeigt der Browser die Liste weiß an) */
+select {
+    background-color: var(--papier-hell);
+    cursor: pointer;
+}
+
+select option {
+    background-color: var(--papier-hell);
+    color: var(--tinte);
+}
+
+/* ausgewählter Eintrag in der Liste: Farben getauscht wie beim Button-Hover */
+select option:checked {
+    background-color: var(--tinte);
+    color: var(--papier);
+}
+
+/* Im Formular sollen Felder die ganze Breite nutzen */
+.formular input,
+.formular select,
+.formular textarea {
+    width: 100%;
+}
+
+/* Zwei Felder in einer Zeile (Kategorie | Dauer).
+   grid mit zwei gleich breiten Spalten (1fr 1fr), 20px Abstand dazwischen. */
+.nebeneinander {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+/* Auf dem Handy ist dafür zu wenig Platz: wieder untereinander */
+@media (max-width: 500px) {
+    .nebeneinander { grid-template-columns: 1fr; gap: 0; }
+}
+
+/* Zutaten-Tabelle im Formular:Menge und Einheit schmal, Zutat bekommt den Rest */
+.zutaten-tabelle {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.zutaten-tabelle th {
+    text-align: left;
+    font-weight: normal;
+    font-style: italic;
+    color: var(--tinte);
+}
+
+.zutaten-tabelle td {
+    padding-right: 8px;
+    vertical-align: top;
+}
+
+.zutaten-tabelle th:nth-child(1),
+.zutaten-tabelle th:nth-child(2) {
+    width: 18%;
+}
+
+.zutaten-tabelle th:nth-child(4) {
+    width: 1%;   /* so schmal wie der Button */
+}
+
+.formular .zutaten-tabelle button {
+    margin: 4px 0 14px 0;
+    padding: 6px 12px;
+}
+
+/* Rahmen wird dicker, wenn man in ein Feld klickt */
+input:focus,
+select:focus,
+textarea:focus {
+    outline: 2px solid var(--tinte);
+}
+
+
+/* ---------- 9. Rezeptseite ---------- */
+
+/* Kategorie und Dauer in einer Zeile, kursiv */
+.infos {
+    font-style: italic;
+    color: var(--tinte);
+}
+
+/* Zutatenliste: eigene Aufzählungszeichen statt Punkte */
+.zutaten {
+    list-style: none;   /* Standard-Punkte ausschalten */
+    padding-left: 0;
+}
+
+.zutaten li {
+    border-bottom: 1px dotted var(--tinte);   /* gepunktete Linie wie im Kochbuch */
+    padding: 4px 0;
+}
+
+.zutaten li::before {
+    content: "❧ ";   /* Zeichen vor jeder Zutat (Blatt-Ornament) */
+}
+
+/* Zubereitung: Zeilenumbrüche aus dem Textfeld beibehalten */
+.anleitung {
+    white-space: pre-line;
+}

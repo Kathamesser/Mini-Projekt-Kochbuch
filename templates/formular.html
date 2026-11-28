@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rezept speichern</title>
+    <!-- Schrift von Google Fonts + unser gemeinsames Stylesheet aus dem Ordner static/ -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&display=swap">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main class="seite">
+    <div class="kopfbild"></div>
+    <a class="zurueck" href="{{ url_for('menue') }}"><span class="pfeil">←</span> Zurück zum Menü</a>
+
+    <!-- Dieses Formular wird für "Neu" UND "Bearbeiten" benutzt.
+         rezept ist None bei "Neu", sonst ist es das vorhandene Rezept. -->
+    <h1>{% if rezept and rezept.id %}Rezept bearbeiten{% else %}Neues Rezept{% endif %}</h1>
+
+    <!-- fehler ist eine Liste mit Meldungen (aus Rezept.fehler()), wenn Pflichtangaben fehlen -->
+    {% if fehler %}
+    <div class="fehler">
+        <p>Das Rezept wurde nicht gespeichert:</p>
+        <ul>
+            {% for meldung in fehler %}
+            <li>{{ meldung }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <!-- novalidate: der Browser prüft nicht selbst, damit alle Fehlermeldungen
+         gesammelt von unserem Python-Code kommen (siehe Rezept.fehler()) -->
+    <form class="formular" method="post" novalidate>
+        <label>Titel: *</label><br>
+        <input type="text" name="titel" value="{{ rezept.titel if rezept else '' }}"><br>
+
+        <!-- Kategorie und Dauer nebeneinander: jedes Feld steckt in einem eigenen <div>,
+             .nebeneinander (style.css) stellt die beiden <div>s in eine Zeile -->
+        <div class="nebeneinander">
+            <div>
+                <label>Kategorie: *</label><br>
+                <select name="kategorie">
+                    <option value="">– Bitte wählen –</option>
+                    {% for k in kategorien %}
+                    <option {% if rezept and rezept.kategorie == k %}selected{% endif %}>{{ k }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label>Dauer in Minuten: *</label><br>
+                <input type="number" name="dauer" min="1" value="{{ rezept.dauer if rezept and rezept.dauer else '' }}">
+            </div>
+        </div>
+
+        <!-- Zutaten: jede Zeile hat Menge, Einheit und Zutat.
+             Alle Zeilen benutzen dieselben Feldnamen. In Flask bekommt man
+             sie als Listen mit request.form.getlist("menge") usw.
+             Der i-te Eintrag jeder Liste gehört zur selben Zutat. -->
+        <label>Zutaten: *</label><br>
+        <table class="zutaten-tabelle">
+            <thead>
+                <tr>
+                    <th>Menge</th>
+                    <th>Einheit</th>
+                    <th>Zutat</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="zutaten">
+                {% if rezept and rezept.zutaten %}
+                    {% for z in rezept.zutaten %}
+                    <tr>
+                        <td><input type="text" name="menge" value="{{ z.menge }}" placeholder="z. B. 250"></td>
+                        <td><input type="text" name="einheit" value="{{ z.einheit }}" placeholder="z. B. g"></td>
+                        <td><input type="text" name="zutat" value="{{ z.name }}" placeholder="z. B. Mehl"></td>
+                        <td><button type="button" onclick="zutatEntfernen(this)">Entfernen</button></td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td><input type="text" name="menge" placeholder="z. B. 250"></td>
+                        <td><input type="text" name="einheit" placeholder="z. B. g"></td>
+                        <td><input type="text" name="zutat" placeholder="z. B. Mehl"></td>
+                        <td><button type="button" onclick="zutatEntfernen(this)">Entfernen</button></td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+        <button type="button" onclick="zutatHinzufuegen()">+ Zutat hinzufügen</button><br>
+
+        <label>Zubereitung:</label><br>
+        <textarea name="anleitung" rows="6">{{ rezept.anleitung if rezept else '' }}</textarea><br>
+
+        <button type="submit">Speichern</button>
+    </form>
+
+    <script>
+        // Fügt eine neue, leere Zutaten-Zeile am Ende der Tabelle hinzu.
+        function zutatHinzufuegen() {
+            const zeile = document.createElement("tr");
+            zeile.innerHTML =
+                '<td><input type="text" name="menge" placeholder="z. B. 250"></td>' +
+                '<td><input type="text" name="einheit" placeholder="z. B. g"></td>' +
+                '<td><input type="text" name="zutat" placeholder="z. B. Mehl"></td>' +
+                '<td><button type="button" onclick="zutatEntfernen(this)">Entfernen</button></td>';
+            document.getElementById("zutaten").appendChild(zeile);
+        }
+
+        // Entfernt die Zeile, in der der geklickte Button steht.
+        function zutatEntfernen(button) {
+            button.closest("tr").remove();
+        }
+    </script>
+</main>
+</body>
+</html>

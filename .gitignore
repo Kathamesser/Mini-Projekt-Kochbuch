@@ -1,1 +1,7 @@
 __pycache__/
+
+# Datenbank mit den eigenen Rezepten bleibt lokal
+*.db
+
+# Vorlage, wird von der App nicht benutzt
+static/Cookbook Digital Template.jpeg

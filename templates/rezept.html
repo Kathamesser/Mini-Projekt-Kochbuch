@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ rezept.titel }}</title>
+    <!-- Schrift von Google Fonts + unser gemeinsames Stylesheet aus dem Ordner static/ -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&display=swap">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main class="seite">
+    <div class="kopfbild"></div>
+    <a class="zurueck" href="{{ url_for('menue') }}"><span class="pfeil">←</span> Zurück zum Menü</a>
+
+    <h1>{{ rezept.titel }}</h1>
+    <p class="infos">Kategorie: {{ rezept.kategorie }}{% if rezept.dauer %} · Dauer: {{ rezept.dauer }} Minuten{% endif %}</p>
+
+    <h2>Zutaten</h2>
+    <ul class="zutaten">
+        {% for z in rezept.zutaten %}
+        <li>{{ z.als_text() }}</li>
+        {% endfor %}
+    </ul>
+
+    <h2>Zubereitung</h2>
+    <p class="anleitung">{{ rezept.anleitung }}</p>
+
+    <a class="button" href="{{ url_for('rezept_bearbeiten', rezept_id=rezept.id) }}">Bearbeiten</a>
+    <!-- Dieser Button löscht noch NICHT, er öffnet nur das Fenster unten.
+         showModal() zeigt das <dialog>-Fenster an und graut die Seite dahinter aus. -->
+    <button type="button" onclick="document.getElementById('loeschen-fenster').showModal()">Löschen</button>
+</main>
+
+<!-- Das Nachfrage-Fenster. <dialog> ist beim Laden unsichtbar und erscheint erst mit showModal().
+     Erst der Button "Ja, löschen" schickt das Formular ab und löscht das Rezept.
+     "Abbrechen" (oder die Esc-Taste) schließt das Fenster nur. -->
+<dialog id="loeschen-fenster" class="fenster">
+    <h2>Rezept löschen?</h2>
+    <p>Soll <strong>„{{ rezept.titel }}“</strong> wirklich gelöscht werden?<br>
+       <span class="hinweis">Das kann nicht rückgängig gemacht werden.</span></p>
+    <form method="post" action="{{ url_for('rezept_loeschen', rezept_id=rezept.id) }}">
+        <button type="button" onclick="document.getElementById('loeschen-fenster').close()">Abbrechen</button>
+        <button type="submit">Löschen</button>
+    </form>
+</dialog>
+</body>
+</html>
